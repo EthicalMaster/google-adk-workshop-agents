@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c0c10" />
+  <meta name="description" content="Two working Google ADK agents: an everyday AI assistant and a multi-agent study planner." />
+  <title>ADK / Agent Studio</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="texture" aria-hidden="true"></div>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Agent navigation">
+      <a class="brand" href="/" aria-label="Agent Studio home">
+        <span class="brand-mark">a<span>.</span></span>
+        <span class="brand-copy">AGENT<span>STUDIO</span><small>GOOGLE ADK WORKSHOP</small></span>
+      </a>
+      <p class="nav-label">WORKSPACE <span>01 / 02</span></p>
+      <nav class="nav" aria-label="Choose your agent">
+        <button type="button" class="nav-item active" data-agent="assistant" aria-pressed="true">
+          <span class="nav-icon">✳</span><span class="nav-text"><strong>Personal Assistant</strong><small>Search · Calculate · Analyze</small></span><span class="nav-caret">↗</span>
+        </button>
+        <button type="button" class="nav-item" data-agent="smartstudy" aria-pressed="false">
+          <span class="nav-icon">▤</span><span class="nav-text"><strong>SmartStudy Planner</strong><small>Multi-agent orchestration</small></span><span class="nav-caret">↗</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="micro-label">ENGINE STATUS</div>
+        <div class="service-status"><span class="status-dot" id="assistant-dot"></span> Groq · Personal AI <span id="assistant-status">Checking</span></div>
+        <div class="service-status"><span class="status-dot" id="smartstudy-dot"></span> Gemini · SmartStudy <span id="smartstudy-status">Checking</span></div>
+        <div class="sidebar-divider"></div>
+        <p>Two agents. One workspace.<br/>Built with Google Agent Development Kit.</p>
+        <a href="https://github.com/EthicalMaster/google-adk-workshop-agents" target="_blank" rel="noopener noreferrer" class="github-link">View repository <span>↗</span></a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="topbar-crumb">WORKSPACE <span>/</span> <strong id="crumb">PERSONAL ASSISTANT</strong></div><div class="topbar-right"><span class="topbar-signal">●</span> PUBLIC DEMO <button class="plain-button" id="access-button" type="button" title="Set access code">Access code ↗</button></div></header>
+      <section class="workspace">
+        <div class="hero">
+          <div class="eyebrow"><span class="eyebrow-line"></span> EXPERIMENT 001 <span class="eyebrow-middle">/</span> LIVE AGENT SYSTEM</div>
+          <h1 id="hero-title">Think beyond <em>chat.</em></h1>
+          <p id="hero-description">A useful, tool-powered AI assistant that searches the web, handles calculations, and makes sense of text. All in one conversation.</p>
+          <div class="hero-meta"><span><span class="meta-pulse"></span> ADK ORCHESTRATION</span><span id="hero-model">GROQ · QWEN</span><span>PYTHON BACKEND</span></div>
+        </div>
+
+        <div class="content-grid">
+          <section class="chat-shell" aria-label="Agent conversation">
+            <div class="panel-top"><div><span class="panel-index">01</span><strong id="panel-title">Conversation</strong></div><button class="reset" type="button" id="reset-chat" title="Start a new conversation">↺ <span>New session</span></button></div>
+            <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Chat messages">
+              <div class="welcome" id="welcome">
+                <div class="welcome-symbol" aria-hidden="true">✳</div>
+                <span class="welcome-overline">READY WHEN YOU ARE</span>
+                <h2 id="welcome-heading">What can I help you explore?</h2>
+                <p id="welcome-subtitle">Ask something below, or choose a prompt to get started.</p>
+                <div class="suggestions" id="suggestions"></div>
+              </div>
+            </div>
+            <form class="composer" id="chat-form">
+              <label class="sr-only" for="message-input">Message the agent</label>
+              <textarea id="message-input" rows="2" maxlength="5000" placeholder="Ask the agent anything…" required></textarea>
+              <div class="composer-bar"><span>ENTER TO SEND <span class="shortcut">·</span> SHIFT + ENTER FOR LINE BREAK</span><button type="submit" id="send-button" aria-label="Send message">SEND <span>↗</span></button></div>
+            </form>
+          </section>
+
+          <aside class="context-panel" aria-label="Agent information">
+            <div class="panel-top"><div><span class="panel-index">02</span><strong id="context-title">Toolset</strong></div><span class="small-badge" id="context-badge">03 ACTIVE TOOLS</span></div>
+            <div id="assistant-context" class="context-inner">
+              <div class="context-intro">An assistant that can <em>do things,</em> not just answer questions.</div>
+              <div class="capability"><span class="capability-icon">↗</span><div><strong>Web Search</strong><p>Find live information using DuckDuckGo search results.</p></div><span class="capability-no">01</span></div>
+              <div class="capability"><span class="capability-icon">∑</span><div><strong>Calculator</strong><p>Compute percentages, arithmetic, and everyday numbers.</p></div><span class="capability-no">02</span></div>
+              <div class="capability"><span class="capability-icon">≡</span><div><strong>Text Analyzer</strong><p>Get character, word, and sentence statistics.</p></div><span class="capability-no">03</span></div>
+              <div class="context-note"><span>◈</span><p>The model chooses which tools to use and combines results into a single answer.</p></div>
+            </div>
+            <div id="study-context" class="context-inner hidden">
+              <div class="context-intro">A plan built by a <em>team of agents.</em></div>
+              <form id="study-form" class="study-form">
+                <label for="subject">SUBJECT</label><input id="subject" type="text" placeholder="e.g. Basic Computer Engineering" maxlength="100" required />
+                <div class="study-row"><div><label for="days">DAYS TO PREPARE</label><input id="days" type="number" min="1" max="60" value="7" required /></div><div><label for="hours">HOURS PER DAY</label><input id="hours" type="number" min="0.5" max="16" step="0.5" value="2" required /></div></div>
+                <label for="level">CURRENT LEVEL</label><select id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select>
+                <label for="topics">TOPICS / SYLLABUS</label><textarea id="topics" rows="4" placeholder="List topics separated by commas…" required maxlength="1500"></textarea>
+                <button class="generate" type="submit">GENERATE STUDY PLAN <span>↗</span></button>
+              </form>
+              <div class="context-note"><span>◈</span><p>Coordinator → 3 parallel specialists → draft → review loop → final plan. This may take longer than a normal chat reply.</p></div>
+            </div>
+          </aside>
+        </div>
+        <footer class="footer"><span>ADK AGENT STUDIO / WORKSHOP EDITION</span><span>CHAT SESSIONS RESET WHEN THE SERVER RESTARTS <span class="footer-dot">✳</span> 2026</span></footer>
+      </section>
+    </main>
+  </div>
+  <dialog id="access-dialog" class="access-dialog"><form method="dialog" id="access-form"><div class="dialog-overline">PROTECTED DEMO</div><h2>Enter access code</h2><p>The site owner can set a private code to protect free API usage. This code is kept only in this browser tab.</p><label for="access-code">ACCESS CODE</label><input type="password" id="access-code" autocomplete="off" placeholder="Demo access code" /><div class="dialog-actions"><button type="button" id="cancel-access">Cancel</button><button type="submit" id="save-access">Save code ↗</button></div></form></dialog>
+</body>
+</html>

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: google-adk-workshop-agents
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn webapp.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: APP_ACCESS_CODE
+        sync: false
+      - key: SESSION_SIGNING_KEY
+        generateValue: true
+      - key: RATE_LIMIT_PER_HOUR
+        value: '12'

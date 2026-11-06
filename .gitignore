@@ -1,22 +1,22 @@
-# Secrets
+# Credentials
 .env
 **/.env
-
-# Virtual environments
+.env.*
+!.env.example
+# Python and environments
 .venv/
 venv/
-
-# Google ADK local data
-.adk/
-**/.adk/
-
-# Python cache
 __pycache__/
 **/__pycache__/
-*.pyc
-*.pyo
-
-# Editor / OS files
-.vscode/
+*.py[cod]
+.pytest_cache/
+# ADK runtime & local data
+.adk/
+**/.adk/
+*.db
+*.sqlite*
+# System and editor
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/

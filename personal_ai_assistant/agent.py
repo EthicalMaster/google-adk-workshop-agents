@@ -1,213 +1,71 @@
+"""NPTEL workshop personal assistant, with safe arithmetic evaluation."""
+from __future__ import annotations
+
 import os
 
+from .arithmetic import safe_arithmetic
 from ddgs import DDGS
-
 from google.adk.agents.llm_agent import Agent
 from google.adk.integrations.openai import OpenAILlm
 
 
 def web_search(search_query: str) -> dict:
-    """
-    Search the web for current or external information.
-
-    Args:
-        search_query: The user's search query.
-
-    Returns:
-        A dictionary containing relevant web search results.
-    """
+    """Search for recent online information and return up to five sources."""
+    if len(search_query) > 300:
+        return {"status": "error", "message": "Search query is too long."}
     try:
-        results = DDGS().text(
-            search_query,
-            max_results=5,
-        )
-
-        if not results:
-            return {
-                "status": "success",
-                "query": search_query,
-                "results": [],
-                "message": "No search results were found."
-            }
-
-        formatted_results = []
-
-        for result in results:
-            formatted_results.append(
-                {
-                    "title": result.get("title", ""),
-                    "body": result.get("body", ""),
-                    "url": result.get("href", ""),
-                }
-            )
-
+        results = DDGS().text(search_query, max_results=5)
         return {
             "status": "success",
             "query": search_query,
-            "results": formatted_results,
+            "results": [
+                {"title": r.get("title", ""), "body": r.get("body", ""), "url": r.get("href", "")}
+                for r in (results or [])
+            ],
         }
-
-    except Exception as error:
-        return {
-            "status": "error",
-            "query": search_query,
-            "message": str(error),
-        }
+    except Exception:
+        return {"status": "error", "query": search_query, "message": "Search is temporarily unavailable."}
 
 
 def calculator(expression: str) -> dict:
-    """
-    Evaluate a mathematical expression.
-
-    Args:
-        expression: Mathematical expression as a string.
-                    Example: "12500 * 18 / 100"
-
-    Returns:
-        A dictionary containing the result or an error message.
-    """
+    """Evaluate basic arithmetic, e.g. 12500 * 18 / 100, safely."""
     try:
-        allowed_characters = set("0123456789+-*/().% ")
-
-        if not set(expression).issubset(allowed_characters):
-            return {
-                "status": "error",
-                "message": "The expression contains unsupported characters."
-            }
-
-        result = eval(
-            expression,
-            {"__builtins__": {}},
-            {}
-        )
-
-        return {
-            "status": "success",
-            "expression": expression,
-            "result": result
-        }
-
-    except Exception as error:
-        return {
-            "status": "error",
-            "message": str(error)
-        }
+        return {"status": "success", "expression": expression, "result": safe_arithmetic(expression)}
+    except (ValueError, SyntaxError, TypeError, ZeroDivisionError, OverflowError) as exc:
+        return {"status": "error", "message": str(exc)}
 
 
 def text_analyzer(text: str) -> dict:
-    """
-    Analyze text and return character count, word count,
-    and sentence count.
-
-    Args:
-        text: Text to analyze.
-
-    Returns:
-        A dictionary containing text statistics.
-    """
-    character_count = len(text)
-    word_count = len(text.split())
-
-    sentence_endings = {".", "!", "?"}
-
-    sentence_count = sum(
-        1
-        for character in text
-        if character in sentence_endings
-    )
-
+    """Count characters, whitespace-separated words, and sentence punctuation."""
+    if len(text) > 10000:
+        return {"status": "error", "message": "Text is too long (10,000 character limit)."}
     return {
         "status": "success",
-        "character_count": character_count,
-        "word_count": word_count,
-        "sentence_count": sentence_count
+        "character_count": len(text),
+        "word_count": len(text.split()),
+        "sentence_count": sum(char in ".!?" for char in text),
     }
 
 
 groq_model = OpenAILlm(
-    model="qwen/qwen3.8-27b",
+    model=os.environ.get("GROQ_MODEL", "qwen/qwen3.8-27b"),
     api_key=os.environ.get("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1",
 )
 
-
 root_agent = Agent(
     name="personal_ai_assistant",
-
     model=groq_model,
-
-    description=(
-        "A general-purpose personal AI assistant that can search the web, "
-        "perform mathematical calculations, and analyze text."
-    ),
-
+    description="A personal AI assistant with search, arithmetic and text-analysis tools.",
     instruction="""
-You are a helpful general-purpose Personal AI Assistant.
-
-Understand the user's request and automatically choose the correct
-tool or tools.
-
-AVAILABLE TOOLS
-
-1. web_search
-
-Use web_search whenever the user asks for:
-- current information
-- latest information
-- recent developments
-- external information
-- information from the web
-- information that may have changed recently
-
-Use the search results returned by the tool to answer the user.
-Do not claim that you searched the web unless the web_search tool
-was actually used.
-
-2. calculator
-
-Use calculator whenever the user asks for:
-- mathematical calculations
-- arithmetic
-- percentages
-- GST calculations
-- numerical expressions
-
-Do not perform calculations manually when the calculator tool is
-appropriate.
-
-3. text_analyzer
-
-Use text_analyzer whenever the user asks for:
-- character count
-- word count
-- sentence count
-- text statistics
-
-Do not estimate these values manually.
-
-MULTI-TOOL REQUESTS
-
-A single user request may require more than one tool.
-
-For example:
-
-"Search for information about Google ADK and calculate 18% of ₹50,000."
-
-For this request:
-- use web_search to find information about Google ADK
-- use calculator to calculate 18% of ₹50,000
-- combine both results into one final response
-
-Use every tool necessary to completely answer the user.
-
-After all required tools finish, provide one clear final response.
-
-Do not expose internal reasoning.
+You are a useful, accurate Personal AI Assistant.
+Pick the correct tools for each user message, using more than one if needed.
+Use web_search for recent information and link to its returned sources when relevant.
+Use calculator for arithmetic, percentages and numerical expressions.
+Use text_analyzer for text length, word count and sentence statistics.
+Never claim to have searched if no search tool was called.
+When a tool fails, explain the limitation rather than inventing a result.
+Keep your final answer clear and concise. Do not reveal internal reasoning.
 """,
-
-    tools=[
-        web_search,
-        calculator,
-        text_analyzer,
-    ],
+    tools=[web_search, calculator, text_analyzer],
 )
