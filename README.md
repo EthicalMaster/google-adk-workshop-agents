@@ -1,111 +1,99 @@
-# Agent Studio — Google ADK Workshop Agents
+<div align="center">
 
-**Two Google Agent Development Kit projects, one shareable AI web app.**
+<img src="docs/readme-assets/banner.svg" width="100%" alt="AGENT STUDIO — Two agents. One browser workspace.">
 
-This repository began as two projects for the NPTEL workshop **Beyond Chatbots: Building AI Agents with Google ADK**. It now includes a FastAPI backend and a responsive frontend with safely formatted AI replies so you can use both agents through a URL. No Google Cloud deployment required.
+# AGENT STUDIO
 
-## What's inside
+**Two agents. One browser workspace.**
 
-| Agent | Model | What it does |
-| --- | --- | --- |
-| Personal Assistant | Groq-hosted `qwen/qwen3.8-27b` (configurable) | DDGS web search, safe calculator, text statistics, multi-tool requests |
-| SmartStudy | Gemini `gemini-3.5-flash-lite` (configurable) | Coordinator, planner, 3 parallel specialists, draft writer, two review/revision rounds, final study plan |
+![Status](https://img.shields.io/badge/status-Workshop%20demonstration-e4c479?style=flat-square) [![Last commit](https://img.shields.io/github/last-commit/EthicalMaster/google-adk-workshop-agents?style=flat-square)](https://github.com/EthicalMaster/google-adk-workshop-agents/commits/main)
 
-**Note:** The configured model IDs are the IDs from the original workshop project. Availability, pricing, and free quotas can change. Select other provider-supported IDs via `.env` if required.
+Python · Google ADK · FastAPI · Groq · Gemini
 
-## Project structure
+</div>
 
-```text
-.
-├── personal_ai_assistant/          # Workshop agent 1, tools, tests
-│   ├── agent.py
-│   └── arithmetic.py
-├── smartstudy_multi_agent/        # Workshop agent 2, orchestration
-│   └── agent.py
-├── webapp/
-│   ├── app.py                     # Public FastAPI facade, safeguards
-│   ├── engine.py                  # Google ADK Runner integration
-│   └── static/                    # Responsive one-page frontend
-├── tests/                         # HTTP and calculator unit tests
-├── .env.example                   # Key/configuration template
-├── render.yaml                    # Render free Blueprint
-└── requirements.txt               # Deployment dependencies
+---
+
+## Overview
+
+Two projects from the NPTEL Google ADK workshop, wrapped in a responsive FastAPI web application. One agent uses tools for general requests; the other coordinates specialists to create a study plan.
+
+## Capabilities
+
+| Area | Details |
+|---|---|
+| **Personal Assistant** | Search, safe arithmetic and text statistics with configurable model access. |
+| **SmartStudy** | Coordinator, planner, three parallel specialists, draft writer and two revision rounds. |
+| **Web facade** | Bounded chat API, configuration status, optional access code and responsive UI. |
+| **Verification** | Stubbed HTTP tests and calculator tests independent of live provider credentials. |
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[Browser] --> B[FastAPI facade]
+  B --> C[ADK runner]
+  C --> D[Personal assistant]
+  D --> E[Search calculator and text tools]
+  C --> F[SmartStudy coordinator]
+  F --> G[Planner]
+  G --> H[Parallel specialists]
+  H --> I[Draft and review loop]
+  I --> J[Final study plan]
 ```
 
-## Run locally (Windows PowerShell)
+*Conceptual flow, not a screenshot, performance graph or proof of live integration.*
 
-1. Clone your repo, or extract this folder over your existing clone on a new Git branch.
-2. Open it in VS Code and run:
+## Quick start and verification
+
+Python 3.11 and provider credentials for live inference.
 
 ```powershell
+git clone https://github.com/EthicalMaster/google-adk-workshop-agents.git
+cd google-adk-workshop-agents
 py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
+# Set provider keys and a private demo access code
+.\.venv\Scripts\python.exe -m uvicorn webapp.app:app --host 127.0.0.1 --port 8765
 ```
+Open <http://127.0.0.1:8765>. Endpoints: `GET /health`, `GET /api/status`, `POST /api/chat`. Install `requirements-dev.txt` and run `pytest -q` through the venv. For Render use [render.yaml](render.yaml), set keys and access code as environment variables, and verify both agents.
 
-3. Open `.env` and enter your real `GROQ_API_KEY` and `GOOGLE_API_KEY` (get both only from their official provider consoles). Set `APP_ACCESS_CODE` for a private demo. **Do not commit `.env`.**
-4. Start the app:
+## Repository map
 
-```powershell
-python -m uvicorn webapp.app:app --host 127.0.0.1 --port 8765
-```
+| Path | Responsibility |
+|---|---|
+| `personal_ai_assistant/` | Tool-enabled assistant and arithmetic |
+| `smartstudy_multi_agent/` | Multi-agent workflow |
+| `webapp/` | FastAPI facade, runner and static UI |
+| `tests/` | API and arithmetic regression tests |
 
-5. Visit **http://127.0.0.1:8765**. Select Personal Assistant or SmartStudy. SmartStudy may take longer due to multiple sequential model calls.
+## Boundaries and release notes
 
-Health: `GET /health` | Configuration flags (never secrets): `GET /api/status` | Chat: `POST /api/chat`.
+- Memory-only sessions and request limits reset on restart. This is a demo, not hardened multi-tenant hosting.
+- Provider model identifiers and quotas may change; live calls need real credentials and separate checks.
 
-### Check before pushing
+## Documentation
 
-```powershell
-pip install -r requirements-dev.txt
-pytest -q
-python -m compileall -q personal_ai_assistant smartstudy_multi_agent webapp
-```
+- [Personal agent](personal_ai_assistant/README.md)
+- [SmartStudy agent](smartstudy_multi_agent/README.md)
+- [Deployment blueprint](render.yaml)
 
-> The tests cover REST wiring using a stubbed model, and safe arithmetic. Real API calls are **not** tested by them; try each agent locally with provider keys before deploying.
+## Repository activity
 
-## Publish on Render's free plan
+[Commit history](https://github.com/EthicalMaster/google-adk-workshop-agents/commits/main) · [Pulse / activity graph](https://github.com/EthicalMaster/google-adk-workshop-agents/pulse) · [Issues](https://github.com/EthicalMaster/google-adk-workshop-agents/issues)
 
-The web frontend is served by the **same backend**, so no Vercel deployment is necessary for the first live link.
+## License
 
-1. Push these code changes to your **existing GitHub repository**. Verify `.env` has **not** been staged or uploaded.
-2. Sign in to Render. Choose **New > Blueprint**, connect this repository, and select `render.yaml`.
-3. Confirm it uses the `free` plan. Set `GROQ_API_KEY`, `GOOGLE_API_KEY`, and a strong `APP_ACCESS_CODE` as environment variables. The Blueprint generates `SESSION_SIGNING_KEY` automatically.
-4. Deploy and open the Render URL, typically of the form `https://<your-service>.onrender.com` (the exact URL is assigned by Render).
-5. Verify `/health`, then use both agents in the browser. **Send your access code separately** to people you invite to use the demo.
+No root license file was visible in the reviewed tree. Do not assume unrestricted redistribution. Third-party components retain their own terms.
 
-Alternatively use Render's normal **New > Web Service** workflow, with build `pip install -r requirements.txt` and start `uvicorn webapp.app:app --host 0.0.0.0 --port $PORT`.
+<details>
+<summary>Previous README and documentation provenance</summary>
 
-### Free-tier limitations and responsible public access
+[Original README at the reviewed revision](https://github.com/EthicalMaster/google-adk-workshop-agents/blob/522eb092123c9af13cf2b9eb3cb886df3c711cf5/README.md). The previous file remains in Git history, including detailed historical commands and release notes. This overview reflects the inspected default branch, not unpublished local work.
 
-- Render free services can sleep after inactivity; first visit may be slow. Render also enforces free bandwidth and build limits; check current billing rules before using a public link. No hosting provider can guarantee zero costs in every scenario.
-- Agent session state and basic request limits are in memory; both reset on restart/sleep. Chats are **not durable**. The web UI also resets its displayed history on reload.
-- APIs from Groq and Gemini have changing free-tier availability, quotas and rate limits. A successful Render deployment does **not** guarantee a working model if provider access is unavailable.
-- Protect your API quota by setting `APP_ACCESS_CODE`. The in-memory IP rate limit (`RATE_LIMIT_PER_HOUR`) is just a best-effort demo safeguard and **not** equivalent to production-grade authentication or billing protection.
-- This is a small demonstration, not a production multi-tenant app. For unrestricted public access, add persistent identity, an external rate limiter, provider quota controls and abuse monitoring.
-- The original Google ADK development API server is **not** exposed publicly: only this project's bounded `/api/chat` endpoint is reachable.
-- The application does not intentionally save prompts on disk. Model providers receive submitted prompts, subject to their own policies; do not enter secrets or highly sensitive personal information.
+</details>
 
-## Continue editing and push to GitHub
+---
 
-```powershell
-git checkout -b feature/deployable-adk-studio
-git add .
-git status  # verify .env is NOT present
-git commit -m "Turn ADK workshop agents into deployable web app"
-git push -u origin feature/deployable-adk-studio
-```
-
-Open a pull request and merge it into `main`, or push to `main` directly if that is your preferred workflow. Then Render can automatically deploy from the connected branch on future pushes.
-
-## Original workshop learning goals
-
-- **Task 1:** tool-enabled general assistant with search, calculator and text analyzer.
-- **Task 2:** sequential coordination, parallel specialist analysis and a revision loop to compose a personalized plan.
-
-This work preserves those architectures while adding browser access, API wrapping, safer calculations and a dynamic study-plan duration.
-
-## Verification scope
-
-Local HTTP endpoint tests and code syntax checks have passed. The real ADK model calls have **not** been exercised with live Groq or Gemini credentials in this build environment, and no Render deployment has yet been performed. You should test the keys and workflow locally, then deploy.
+<div align="center"><sub>ETHICALMASTER · DOCUMENTATION SERIES / 06</sub></div>
